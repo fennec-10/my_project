@@ -14,13 +14,13 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    login: Mapped[str]
-    name: Mapped[str]
-    role: Mapped[UserRole]
-    email: Mapped[str]
-    password: Mapped[str]
+    login: Mapped[str] = mapped_column()
+    name: Mapped[str] = mapped_column()
+    role: Mapped[UserRole] = mapped_column()
+    email: Mapped[str] = mapped_column()
+    password: Mapped[str] = mapped_column()
 
 class Pet(BaseModel):
     __tablename__ = "pets"
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str]
+    nickname: Mapped[str] = mapped_column()

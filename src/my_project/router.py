@@ -1,13 +1,13 @@
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Request, status, Depends
+from fastapi import APIRouter, HTTPException, Request, status, Depends, Query
 #from pydantic_core.core_schema import int_schema
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from my_project.schemas import StatusResponse, User, UserResponse, UserCreate, PetResponse, PetCreate
 #from my_project.schemas import Pet, PetResponse
 from my_project.servisec import UserService, PetService
-from my_project.models import User, Pet
+from my_project.models import User, UserRole, Pet
 
 router = APIRouter()
 
@@ -27,18 +27,13 @@ async def get_session(request:Request):
 
 type SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
-#users_database = dict[str, User]
-#petsid_database: dict[int, Pet] = dict[int, Pet]()
+
 
 @router.get("/status")
 def get_status() -> StatusResponse:
     return StatusResponse(status="ok")
 
-#@router.post("/signup", status_code=status.HTTP_201_CREATED)
-#def signup(user: User):
-  #  if user.login in users_database:
- #       raise HTTPException(status.HTTP_409_CONFLICT)
-#    users_database[user.login] = user
+
 
 @router.post(
         "/signup",
@@ -47,61 +42,65 @@ def get_status() -> StatusResponse:
 async def signup(user: UserCreate, user_service: UserServiceDep, session: SessionDep):
      await user_service.signup(user, session)
 
-# @router.get('/users')
-# async def get_all_users(user_service: UserServiceDep) -> list[UserResponse]:
-#     users = await user_service.get_all()
-#     return [UserResponce(
-#         name=user.name
-#         email=user.email
-#         id=user.id
-#         login=user.login
-#          role=user.role        
-#     )
-#     for user in users]
+#фильтр(name, role)
+@router.get('/users')
+async def get_all_users(user_service: UserServiceDep, session: SessionDep, 
+                        name: str | None = None,
+                        role: UserRole | None = None) -> list[UserResponse]:
+     users = await user_service.get_all(session, name=name, role=role)
+     return [to_user_response(us) for us in users]
+
+@router.get("/user/role/{role}")
+async def get_users_by_role(role: UserRole,
+                            user_service: UserServiceDep, session: SessionDep) -> list[UserResponse]:
+    users = await user_service.get_by_role(role, session)
+    return [to_user_response(us) for us in users]
+
+@router.get('/users/search')
+async def search_users(name: Annotated[str, Query(min_lenght=1)],
+                       user_service:UserServiceDep,
+                       session: SessionDep) -> list[UserResponse]:
+     users = await user_service.search_by_name(name, session)
+     return [to_user_response(us) for us in users]
+
 
 @router.get("/users/{id}")
 async def get_user_by_id(
     id: int, user_service: UserServiceDep, session: SessionDep)->UserResponse:
     user = await user_service.get_by_id(id, session)
-    return UserResponse(
-        name=user.name,
-        email=user.email,
-    )
+    return to_user_response(user)
 
-@router.post('/pet')
-async def create_pet(pet_data: PetCreate, pet_service: PetServiceDep) -> dict[str, int | str]:
-    pet = await pet_service.create_pet(pet_data)
-    return {'id': pet.id, 'message': 'pet created'}
+
+
+
+@router.post("/pets", status_code=status.HTTP_201_CREATED)
+async def create_pet(pet: PetCreate,
+                     pet_service: PetServiceDep,
+                     session: SessionDep) -> PetCreatedResponse:
+    pet = await pet_service.create_pet(pet, session)
+    return {'id': pet.id, 'soo':'pet create'}
+
+
+@router.get("/pets")
+async def get_all_pets(pet_service: PetServiceDep,
+                     session: SessionDep,
+                     nickname: str | None = None) -> list[PetResponce]:
+    pets = await pet_service.get_all_pets(nickname, session)
+    return [to_pet_responce(pet) for pet in pets]
+
+
+@router.get('/pets/search')
+async def search_pets(nickname: Annotated[str, Query(min_lenght=1)],
+                       pet_service:UserServiceDep,
+                       session: SessionDep) -> list[PetResponse]:
+     pets = await pet_service.search_by_nickname(nickname, session)
+     return [to_pet_response(pet) for pet in pets]
+
+
 
 
 @router.get("/pets/{id}")
-async def get_pet_by_id(id: int, pet_service: PetServiceDep)->PetResponse:
-    pet = await pet_service.get_pet_by_id(id)
-    return PetResponse(
-        name=pet.name,
-        email=pet.email,
-        id=pet.id,
-    )
+async def get_pet_by_id(id: int, pet_service: PetServiceDep, session: SessionDep)->PetResponse:
+    pet = await pet_service.get_pet_by_id(id)(id, session)
+    return to_pet_response(pet)
 
-
-#добавит несколько баз данных для добавления домашнего животного, его айди в виде числа, кличка его например
-#два метода для создания и получения
-
-#создать метод для возвращения всех животных, которые зарегестрированые, его айди и все о нем. 
-
-#@router.get("/pets")
-#def get_pets() -> list[PetResponse]:
- #   return [ PetResponse(name=pet.name, nickname=pet.nickname) for pet in petid_database.values()]
-
-#@router.post("/create_petid", status_code=status.HTTP_201_CREATED)
-#def create_petid(pet: Pet) -> None:
- #   if pet.id in petid_database:
-  #      raise HTTPExсeption(status.HTTP_409_CONFLICT)
-   # petid_database[pet.id] = pet
-
-#@router.get("/petid/{id}")
-#def get_petid(id: int)-> PetResponse:
- #   if id not in petid_database:
-  #      raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-   # pet = petid_database[id]
-    #return PetResponse(name=pet.name, nicknaim=pet.nickname)

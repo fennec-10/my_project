@@ -1,4 +1,4 @@
-from my_project.models import User, Pet
+from my_project.models import User, UserRole, Pet
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 

@@ -9,8 +9,11 @@ class StatusResponse(BaseModel):
 
 
 class UserResponce(BaseModel):
+    id: int
+    login: str
     name: str
     email: str
+    role: UserRole
 
 
 class UserCreate(BaseModel):
@@ -22,8 +25,9 @@ class UserCreate(BaseModel):
 
 
 class PetResponse(BaseModel):
-    name: str
     id: int
+    name: str
+    
 
 
 class PetCreate(BaseModel):
