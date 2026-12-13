@@ -9,7 +9,6 @@ class UserRole(StrEnum):
     USER = "USER"
     ADMIN = "ADMIN"
 
-
 class User(Base):
     __tablename__ = "users"
 
@@ -24,3 +23,5 @@ class Pet(BaseModel):
     __tablename__ = "pets"
     id: Mapped[int] = mapped_column(primary_key=True)
     nickname: Mapped[str] = mapped_column()
+
+

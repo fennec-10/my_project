@@ -28,11 +28,9 @@ async def get_session(request:Request):
 type SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
 
-
 @router.get("/status")
 def get_status() -> StatusResponse:
     return StatusResponse(status="ok")
-
 
 
 @router.post(
@@ -63,13 +61,11 @@ async def search_users(name: Annotated[str, Query(min_lenght=1)],
      users = await user_service.search_by_name(name, session)
      return [to_user_response(us) for us in users]
 
-
 @router.get("/users/{id}")
 async def get_user_by_id(
     id: int, user_service: UserServiceDep, session: SessionDep)->UserResponse:
     user = await user_service.get_by_id(id, session)
     return to_user_response(user)
-
 
 
 
@@ -80,14 +76,12 @@ async def create_pet(pet: PetCreate,
     pet = await pet_service.create_pet(pet, session)
     return {'id': pet.id, 'soo':'pet create'}
 
-
 @router.get("/pets")
 async def get_all_pets(pet_service: PetServiceDep,
                      session: SessionDep,
                      nickname: str | None = None) -> list[PetResponce]:
     pets = await pet_service.get_all_pets(nickname, session)
     return [to_pet_responce(pet) for pet in pets]
-
 
 @router.get('/pets/search')
 async def search_pets(nickname: Annotated[str, Query(min_lenght=1)],
@@ -98,9 +92,7 @@ async def search_pets(nickname: Annotated[str, Query(min_lenght=1)],
 
 
 
-
 @router.get("/pets/{id}")
 async def get_pet_by_id(id: int, pet_service: PetServiceDep, session: SessionDep)->PetResponse:
     pet = await pet_service.get_pet_by_id(id)(id, session)
     return to_pet_response(pet)
-

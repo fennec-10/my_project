@@ -1,11 +1,10 @@
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import session
 
 from my_project.models import User, UserRole, Pet
 from my_project.schemas import UserCreate, PetCreate
 from my_project.repositories import UserRepository, PetRepository
-
 
 class UserService:
     def __init__(self, user_repository: UserRepository):
@@ -56,11 +55,10 @@ class UserService:
     async def get_be_name(self, name: str, session: AsyncSession) -> list[User]:
             return await self.__user_repository.get_by_name(name, session)
 
-
     async def gey_all(self, session: AsyncSession,
                       role: UserRole | None = None,
                       name: str | None = None) -> list[User]:
-         return await seif.__user_repository.get_all(session, role=role, name=name)
+         return await self.__user_repository.get_all(session, role=role, name=name)
 
     
 class PetService:
